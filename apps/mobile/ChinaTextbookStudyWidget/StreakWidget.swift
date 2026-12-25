@@ -417,10 +417,15 @@ struct StreakWidget: Widget {
 
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: StreakProvider()) { entry in
-            StreakWidgetEntryView(entry: entry)
-                .containerBackground(for: .widget) {
-                    Color(uiColor: .systemBackground)
-                }
+            if #available(iOS 17.0, *) {
+                StreakWidgetEntryView(entry: entry)
+                    .containerBackground(for: .widget) {
+                        Color(uiColor: .systemBackground)
+                    }
+            } else {
+                StreakWidgetEntryView(entry: entry)
+                    .background(Color(uiColor: .systemBackground))
+            }
         }
         .configurationDisplayName("连胜火苗")
         .description("看看聪聪和你的连胜火苗，别让它熄灭哦！")

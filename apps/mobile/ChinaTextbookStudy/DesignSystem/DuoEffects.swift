@@ -47,7 +47,7 @@ struct FullScreenFlash: View {
             .opacity(opacity)
             .ignoresSafeArea()
             .allowsHitTesting(false)
-            .onChange(of: trigger) { _, _ in
+            .onChange(of: trigger) { _ in
                 opacity = 0.18
                 withAnimation(.easeOut(duration: 0.45)) { opacity = 0 }
             }

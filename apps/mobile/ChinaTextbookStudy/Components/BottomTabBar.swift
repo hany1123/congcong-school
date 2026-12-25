@@ -44,7 +44,7 @@ struct BottomTabBar: View {
                     .scaleEffect(isActive && !reduceMotion ? 1.09 : 1)
                     .animation(reduceMotion ? nil : Motion.bounce, value: isActive)
                     .frame(width: 54, height: 42)
-                    .background(isActive ? DuoColors.selectedFill : .clear, in: .rect(cornerRadius: 13))
+                    .background(isActive ? DuoColors.selectedFill : .clear, in: RoundedRectangle(cornerRadius: 13))
                     .overlay {
                         if isActive {
                             RoundedRectangle(cornerRadius: 13).strokeBorder(DuoColors.selectedBorder, lineWidth: 2)

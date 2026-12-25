@@ -166,7 +166,7 @@ struct NumberWorkbench: View {
         }
         .foregroundStyle(DuoColors.ink)
         .padding(16)
-        .background(DuoColors.selectedFill.opacity(0.56), in: .rect(cornerRadius: Radius.card))
+        .background(DuoColors.selectedFill.opacity(0.56), in: RoundedRectangle(cornerRadius: Radius.card))
     }
 
     private func set(_ raw: Int) {
@@ -180,7 +180,7 @@ struct NumberWorkbench: View {
         Button { set((value ?? 0) + delta) } label: {
             Image(systemName: delta > 0 ? "plus" : "minus").font(.title3.bold())
                 .frame(width: 54, height: 44)
-                .foregroundStyle(color).background(DuoColors.surface, in: .rect(cornerRadius: Radius.card))
+                .foregroundStyle(color).background(DuoColors.surface, in: RoundedRectangle(cornerRadius: Radius.card))
         }
         .buttonStyle(ChunkyChipStyle(isCapsule: false))
         .fixedSize()
@@ -224,7 +224,7 @@ private struct SplitTray: View {
             }
         }
         .padding(6).frame(maxWidth: .infinity, minHeight: 100, alignment: .top)
-        .background(DuoColors.surface, in: .rect(cornerRadius: Radius.card))
+        .background(DuoColors.surface, in: RoundedRectangle(cornerRadius: Radius.card))
         .overlay { RoundedRectangle(cornerRadius: Radius.card).strokeBorder(DuoColors.selectedBorder, style: .init(lineWidth: 2, dash: [5, 4])) }
         .dropDestination(for: String.self) { values, _ in
             guard let id = values.first, id.hasPrefix("bead-"), let bead = Int(id.dropFirst(5)),
@@ -369,7 +369,7 @@ struct ShapePuzzle: View {
                     }.offset(y: house ? (compact ? -14 : -18) : car ? 22 : 0)
                 }
                 .frame(maxWidth: .infinity, minHeight: compact ? 108 : 126)
-                .background(targeted ? DuoColors.correctFill : DuoColors.selectedFill, in: .rect(cornerRadius: Radius.card))
+                .background(targeted ? DuoColors.correctFill : DuoColors.selectedFill, in: RoundedRectangle(cornerRadius: Radius.card))
                 .dropDestination(for: String.self) { items, _ in
                     guard let id = items.first, let i = pieces.indices.first(where: { id == "piece-\($0)" }) else { return false }
                     choose(i)

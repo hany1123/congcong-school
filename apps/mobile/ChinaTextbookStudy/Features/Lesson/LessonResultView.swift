@@ -113,7 +113,7 @@ struct LessonResultView: View {
                     },
                     onDismiss: { showChest = false }
                 )
-                .presentationBackground(.clear)
+                .compatClearPresentationBackground()
             }
         }
     }
@@ -438,7 +438,7 @@ struct LessonResultView: View {
                 )
                 .padding(.horizontal, 24)
                 .padding(.vertical, 14)
-                .background(DuoColors.surfaceAlt, in: .rect(cornerRadius: Radius.card))
+                .background(DuoColors.surfaceAlt, in: RoundedRectangle(cornerRadius: Radius.card))
                 .padding(.horizontal, 24)
 
                 Text("每天学一点，火焰不熄灭")
@@ -620,7 +620,7 @@ struct LessonResultView: View {
             }
         }
         .padding(12)
-        .background(DuoColors.surface, in: .rect(cornerRadius: Radius.card))
+        .background(DuoColors.surface, in: RoundedRectangle(cornerRadius: Radius.card))
         .overlay {
             RoundedRectangle(cornerRadius: Radius.card)
                 .strokeBorder(
@@ -649,7 +649,7 @@ struct LessonResultView: View {
         }
         .foregroundStyle(DuoColors.ink)
         .padding(.horizontal, 18).padding(.vertical, 11)
-        .background(tint.opacity(0.14), in: .rect(cornerRadius: Radius.control))
+        .background(tint.opacity(0.14), in: RoundedRectangle(cornerRadius: Radius.control))
         .transition(.scale.combined(with: .opacity))
     }
 
@@ -667,7 +667,7 @@ struct LessonResultView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 16)
-        .background(tint.opacity(0.1), in: .rect(cornerRadius: Radius.card))
+        .background(tint.opacity(0.1), in: RoundedRectangle(cornerRadius: Radius.card))
         .overlay { RoundedRectangle(cornerRadius: Radius.card).strokeBorder(tint.opacity(0.48), lineWidth: 2) }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(label) \(value)")

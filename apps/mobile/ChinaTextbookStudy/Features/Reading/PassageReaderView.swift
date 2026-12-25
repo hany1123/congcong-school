@@ -91,8 +91,7 @@ struct ReadingLibrary<Item: Identifiable, Card: View>: View {
         .frame(maxWidth: 920)
         .padding(LearningLayout.pagePadding)
         .frame(maxWidth: .infinity)
-        .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always),
-                    prompt: "搜索标题或正文")
+        .searchable(text: $search, prompt: "搜索标题或正文")
     }
 }
 
@@ -183,7 +182,7 @@ struct ReadingCard: View {
                     Image(systemName: symbol).font(.system(size: 24, weight: .bold))
                         .foregroundStyle(tint)
                         .frame(width: 52, height: 52)
-                        .background(tint.opacity(0.13), in: .rect(cornerRadius: Radius.control))
+                        .background(tint.opacity(0.13), in: RoundedRectangle(cornerRadius: Radius.control))
                 }
                 VStack(alignment: .leading, spacing: 4) {
                     Text(title).duoFont(.subhead).foregroundStyle(DuoColors.ink).multilineTextAlignment(.leading)
@@ -208,8 +207,8 @@ struct ReadingCard: View {
         }
         .multilineTextAlignment(.leading)
         .accessibilityElement(children: .combine)
-        .background(DuoColors.surface, in: .rect(cornerRadius: Radius.card))
-        .clipShape(.rect(cornerRadius: Radius.card))
+        .background(DuoColors.surface, in: RoundedRectangle(cornerRadius: Radius.card))
+        .clipShape(RoundedRectangle(cornerRadius: Radius.card))
         .overlay { RoundedRectangle(cornerRadius: Radius.card).strokeBorder(done ? DuoColors.bee.opacity(0.5) : DuoColors.border, lineWidth: 2) }
     }
 }
@@ -241,7 +240,7 @@ struct PassageReaderView: View {
             if let passage {
                 reader(passage)
             } else if let readerError {
-                ContentUnavailableView("暂时无法打开课文", systemImage: "book.closed", description: Text(readerError))
+                CompatContentUnavailableView("暂时无法打开课文", systemImage: "book.closed", description: Text(readerError))
             } else {
                 ProgressView().tint(DuoColors.primary)
             }
@@ -260,10 +259,10 @@ struct PassageReaderView: View {
                 if passage == nil { readerError = "返回课文列表，确认这本课本的资源已经下载。" }
             } catch { readerError = error.localizedDescription }
         }
-        .onChange(of: audioPlayer.isPlaying) { _, playing in
+        .onChange(of: audioPlayer.isPlaying) { playing in
             if playing { followup.stopPlayback() }
         }
-        .onChange(of: settings.isMuted) { _, muted in
+        .onChange(of: settings.isMuted) { muted in
             if muted { followup.stopPlayback() }
         }
         .onDisappear {
@@ -334,7 +333,7 @@ struct PassageReaderView: View {
                     LearningActionDock { completionButton(passage) }
                 }
             }
-            .onChange(of: highlightedIndex()) { _, idx in
+            .onChange(of: highlightedIndex()) { idx in
                 guard let idx, passage.sentences.indices.contains(idx) else { return }
                 withAnimation(reduceMotion ? nil : Motion.reveal) { proxy.scrollTo(idx, anchor: .center) }
             }
@@ -363,7 +362,7 @@ struct PassageReaderView: View {
                 Image(systemName: "mic.fill")
                     .font(.system(size: 16, weight: .bold))
                     .foregroundStyle(DuoColors.danger)
-                    .symbolEffect(.pulse, options: .repeating, isActive: !reduceMotion)
+                    .compatPulseEffect(active: !reduceMotion)
             } else {
                 SlowTTSButton(path: s.audio, size: 16, highlightIndex: index)
                     .disabled(followup.isActive)
@@ -373,7 +372,7 @@ struct PassageReaderView: View {
         .padding(.vertical, Space.s)
         .background(
             active ? (recording ? DuoColors.fox.opacity(0.12) : DuoColors.primary.opacity(0.10)) : Color.clear,
-            in: .rect(cornerRadius: Radius.control)
+            in: RoundedRectangle(cornerRadius: Radius.control)
         )
         .accessibilityIdentifier("reading-sentence-\(index)")
     }
@@ -382,7 +381,7 @@ struct PassageReaderView: View {
 
     /// 开一轮跟读。按钮和错误卡片的「再试一次」共用同一条路径。
     private func startFollowup(_ passage: Passage) {
-        if AVAudioApplication.shared.recordPermission == .undetermined {
+        if AVAudioSession.sharedInstance().recordPermission == .undetermined {
             showMicrophoneApproval = true
         } else {
             startApprovedFollowup(passage)
@@ -462,7 +461,7 @@ struct PassageReaderView: View {
             }
         }
         .padding(12)
-        .background(DuoColors.surface, in: .rect(cornerRadius: Radius.card))
+        .background(DuoColors.surface, in: RoundedRectangle(cornerRadius: Radius.card))
         .overlay { RoundedRectangle(cornerRadius: Radius.card).strokeBorder(DuoColors.border, lineWidth: 2) }
     }
 
@@ -596,7 +595,7 @@ struct ReadAllButton: View {
         .disabled(!hasAudio)
         .accessibilityLabel(hasAudio ? (isPlaying ? "停止朗读" : "朗读全文") : "音频尚未下载")
         .accessibilityIdentifier("read-all")
-        .onChange(of: player.isPlaying) { _, playing in
+        .onChange(of: player.isPlaying) { playing in
             // By the time this fires, a natural drain has already bumped
             // `queueCompletionCount` (both happen in the same MainActor turn),
             // so comparing against the count at run start tells completion
@@ -778,7 +777,9 @@ final class FollowupSession: ObservableObject {
         let gen = runGeneration
         task = Task { [weak self] in
             guard let self, gen == self.runGeneration, !Task.isCancelled else { return }
-            let granted = await AVAudioApplication.requestRecordPermission()
+            let granted = await withCheckedContinuation { continuation in
+                AVAudioSession.sharedInstance().requestRecordPermission { continuation.resume(returning: $0) }
+            }
             guard gen == self.runGeneration, !Task.isCancelled else { return }
             guard granted else {
                 self.stage = .deniedMic
@@ -983,7 +984,7 @@ struct FollowupCompareList: View {
             }
         }
         .padding(14)
-        .background(DuoColors.surface, in: .rect(cornerRadius: Radius.card))
+        .background(DuoColors.surface, in: RoundedRectangle(cornerRadius: Radius.card))
         .overlay { RoundedRectangle(cornerRadius: Radius.card).strokeBorder(DuoColors.border, lineWidth: 2) }
     }
 }

@@ -1,0 +1,11 @@
+{
+  "platform": "ios-trollstore",
+  "version": "1.0",
+  "build": 7,
+  "upstreamSha": "69b22888fe7da3e59a2a7931b6d82133f442a3e7",
+  "publishedAt": "2026-12-25T06:20:00Z",
+  "ipaUrl": "https://github.com/hany1123/congcong-school/releases/download/ios16-auto/CongcongSchool-iOS16-TrollStore.ipa",
+  "sha256": "",
+  "minIos": "16.3",
+  "notes": "iOS 16.3 巨魔版自动同步构建（含自动更新检查）。"
+}

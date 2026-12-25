@@ -109,7 +109,7 @@ struct ProfileView: View {
                         .foregroundStyle(DuoColors.linkInk)
                         .padding(.horizontal, Space.m)
                         .frame(minHeight: 44)
-                        .background(DuoColors.selectedFill, in: .rect(cornerRadius: Radius.control))
+                        .background(DuoColors.selectedFill, in: RoundedRectangle(cornerRadius: Radius.control))
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -118,7 +118,7 @@ struct ProfileView: View {
             .padding(Space.l)
         }
         .background(DuoColors.surface)
-        .clipShape(.rect(cornerRadius: Radius.large))
+        .clipShape(RoundedRectangle(cornerRadius: Radius.large))
         .overlay { RoundedRectangle(cornerRadius: Radius.large).strokeBorder(DuoColors.border, lineWidth: 2) }
         .background(RoundedRectangle(cornerRadius: Radius.large).fill(DuoColors.border).offset(y: 3))
     }
@@ -150,7 +150,7 @@ struct ProfileView: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(label)
         .accessibilityValue(value)
-        .background(tint.opacity(0.085), in: .rect(cornerRadius: Radius.card))
+        .background(tint.opacity(0.085), in: RoundedRectangle(cornerRadius: Radius.card))
         .overlay { RoundedRectangle(cornerRadius: Radius.card).strokeBorder(tint.opacity(0.19), lineWidth: 2) }
     }
 
@@ -171,7 +171,7 @@ struct ProfileView: View {
                                todayStudied: progressStore.studiedToday)
         }
         .padding(Space.l)
-        .background(DuoColors.surface, in: .rect(cornerRadius: Radius.card))
+        .background(DuoColors.surface, in: RoundedRectangle(cornerRadius: Radius.card))
         .overlay { RoundedRectangle(cornerRadius: Radius.card).strokeBorder(DuoColors.border, lineWidth: 2) }
     }
 
@@ -193,7 +193,7 @@ struct ProfileView: View {
             Spacer()
         }
         .padding(16)
-        .background(DuoColors.surface, in: .rect(cornerRadius: Radius.card))
+        .background(DuoColors.surface, in: RoundedRectangle(cornerRadius: Radius.card))
         .overlay { RoundedRectangle(cornerRadius: Radius.card).strokeBorder(DuoColors.border, lineWidth: 2) }
     }
 
@@ -220,7 +220,7 @@ struct ProfileView: View {
                 Image(systemName: "chevron.right").font(.system(size: 15, weight: .heavy)).foregroundStyle(DuoColors.inkSofter)
             }
             .padding(16)
-            .background(DuoColors.surface, in: .rect(cornerRadius: Radius.card))
+            .background(DuoColors.surface, in: RoundedRectangle(cornerRadius: Radius.card))
             .overlay { RoundedRectangle(cornerRadius: Radius.card).strokeBorder(DuoColors.border, lineWidth: 2) }
         }
         .buttonStyle(ChunkyChipStyle(isCapsule: false))
@@ -239,7 +239,7 @@ struct ProfileView: View {
                 Image(systemName: "chevron.right").font(.system(size: 15, weight: .heavy)).foregroundStyle(DuoColors.inkSofter)
             }
             .padding(16)
-            .background(DuoColors.surface, in: .rect(cornerRadius: Radius.card))
+            .background(DuoColors.surface, in: RoundedRectangle(cornerRadius: Radius.card))
             .overlay { RoundedRectangle(cornerRadius: Radius.card).strokeBorder(DuoColors.border, lineWidth: 2) }
         }
         .buttonStyle(.plain)
@@ -351,7 +351,7 @@ private struct RenameSheet: View {
                 .focused($focused)
                 .padding(.horizontal, 16)
                 .frame(minHeight: 54)
-                .background(DuoColors.surfaceAlt, in: .rect(cornerRadius: Radius.card))
+                .background(DuoColors.surfaceAlt, in: RoundedRectangle(cornerRadius: Radius.card))
                 .overlay {
                     RoundedRectangle(cornerRadius: Radius.card)
                         .strokeBorder(focused ? DuoColors.primary : DuoColors.border, lineWidth: 2)
@@ -381,7 +381,7 @@ private struct RenameSheet: View {
         }
         .background(DuoColors.bg.ignoresSafeArea())
         .onAppear { focused = true }
-        .onChange(of: draft) { _, newValue in
+        .onChange(of: draft) { newValue in
             if newValue.count > 12 { draft = String(newValue.prefix(12)) }
         }
     }

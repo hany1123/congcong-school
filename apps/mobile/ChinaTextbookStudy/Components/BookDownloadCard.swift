@@ -66,7 +66,7 @@ struct BookDownloadCard: View {
             }
         }
         .learningCard()
-        .onChange(of: inFlight) { _, running in
+        .onChange(of: inFlight) { running in
             if !running, progress == 1, error == nil {
                 HapticEngine.shared.success()
                 onComplete()

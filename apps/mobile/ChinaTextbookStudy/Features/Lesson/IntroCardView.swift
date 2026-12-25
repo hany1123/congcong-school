@@ -207,7 +207,7 @@ struct IntroCardView: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 20)
                 .padding(.horizontal, 16)
-                .background(DuoColors.surfaceAlt, in: .rect(cornerRadius: Radius.card))
+                .background(DuoColors.surfaceAlt, in: RoundedRectangle(cornerRadius: Radius.card))
                 .overlay {
                     RoundedRectangle(cornerRadius: Radius.card)
                         .strokeBorder(DuoColors.border, lineWidth: 2)
@@ -228,7 +228,7 @@ struct IntroCardView: View {
                         TTSButton(path: mistakeAudio(at: i), size: 15)
                     }
                     .padding(12)
-                    .background(DuoColors.danger.opacity(0.07), in: .rect(cornerRadius: Radius.card))
+                    .background(DuoColors.danger.opacity(0.07), in: RoundedRectangle(cornerRadius: Radius.card))
                     .overlay {
                         RoundedRectangle(cornerRadius: Radius.card)
                             .strokeBorder(DuoColors.danger.opacity(0.25), lineWidth: 2)
@@ -265,7 +265,7 @@ struct IntroCardView: View {
                         .font(.system(size: 18, weight: .black))
                         .foregroundStyle(DuoColors.inkMuted)
                         .frame(width: 56, height: 50)
-                        .background(DuoColors.surface, in: .rect(cornerRadius: Radius.card))
+                        .background(DuoColors.surface, in: RoundedRectangle(cornerRadius: Radius.card))
                         .overlay {
                             RoundedRectangle(cornerRadius: Radius.card)
                                 .strokeBorder(DuoColors.border, lineWidth: 2)

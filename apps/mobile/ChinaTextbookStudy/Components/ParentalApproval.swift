@@ -45,7 +45,7 @@ struct ParentalApprovalView: View {
                 TextField("输入计算结果", text: $answer)
                     .keyboardType(.numberPad).focused($focused)
                     .duoNumeral(.heading).multilineTextAlignment(.center)
-                    .padding(16).background(DuoColors.surfaceAlt, in: .rect(cornerRadius: Radius.control))
+                    .padding(16).background(DuoColors.surfaceAlt, in: RoundedRectangle(cornerRadius: Radius.control))
                     .overlay {
                         RoundedRectangle(cornerRadius: Radius.control).strokeBorder(DuoColors.border, lineWidth: 2)
                     }

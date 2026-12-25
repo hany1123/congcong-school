@@ -59,8 +59,8 @@ struct PracticeQuestionView: View {
                                            reactKey: answerMascot.key(checked: verdict != nil), narrates: true)
                                     .background {
                                         GeometryReader { frame in
-                                            let center = CGPoint(x: frame.size.width / 2, y: frame.size.height / 2)
-                                            let visible = frame.bounds(of: .scrollView)?.contains(center) == true
+                                            let rect = frame.frame(in: .named("questionScroll"))
+                                            let visible = rect.midY >= 0 && rect.midY <= geometry.size.height
                                             Color.clear.preference(key: VisibleQuestionMascotTurn.self,
                                                                    value: visible ? answerMascot.turn : nil)
                                         }
@@ -68,7 +68,7 @@ struct PracticeQuestionView: View {
                                     .accessibilityHidden(true)
                                 prompt
                                     .padding(wide ? 24 : compact ? 10 : 16)
-                                    .background(DuoColors.surface, in: .rect(cornerRadius: Radius.large))
+                                    .background(DuoColors.surface, in: RoundedRectangle(cornerRadius: Radius.large))
                                     .overlay {
                                         RoundedRectangle(cornerRadius: Radius.large)
                                             .strokeBorder(DuoColors.border, lineWidth: 2)
@@ -98,6 +98,7 @@ struct PracticeQuestionView: View {
                 .frame(maxWidth: .infinity)
             }
             .scrollDismissesKeyboard(.interactively)
+            .coordinateSpace(name: "questionScroll")
             .onAppear { readingPrompt = true }
         }
         .transition(reduceMotion ? .identity : .asymmetric(
@@ -120,6 +121,9 @@ struct PracticeQuestionView: View {
         Text(MathText.render(CountingBoard.parse(question.question)?.prompt ?? question.question))
             .duoFont(question.question.count > 24 ? .subhead : .heading, weight: .semibold)
             .foregroundStyle(DuoColors.ink)
+            .multilineTextAlignment(.leading)
+            .lineLimit(nil)
+            .fixedSize(horizontal: false, vertical: true)
             .lineSpacing(5)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -339,7 +343,7 @@ private struct ChoiceQuestionView: View {
                 .accessibilityValue(optionA11yValue(for: state))
             }
         }
-        .onChange(of: phase) { _, newPhase in
+        .onChange(of: phase) { newPhase in
             if newPhase == .checked, isCorrect == false {
                 withAnimation(reduceMotion ? nil : .linear(duration: 0.4)) { shakeTrigger += 1 }
             }
@@ -406,7 +410,7 @@ private struct TrueFalseQuestionView: View {
             tile("对")
             tile("错")
         }
-        .onChange(of: phase) { _, newPhase in
+        .onChange(of: phase) { newPhase in
             if newPhase == .checked, isCorrect == false {
                 withAnimation(reduceMotion ? nil : .linear(duration: 0.4)) { shakeTrigger += 1 }
             }
@@ -476,11 +480,11 @@ private struct FillBlankQuestionView: View {
             keyboard == .decimalPad ? "输入数字" : "在这里作答",
             text: Binding(get: { answer }, set: onChange),
             prompt: Text(keyboard == .decimalPad ? "输入数字" : "在这里作答")
-                .foregroundStyle(DuoColors.inkSofter)
+                .foregroundColor(DuoColors.inkSofter)
         )
         .keyboardType(keyboard)
         .focused($editing)
-        .onChange(of: phase) { _, next in if next == .checked { editing = false } }
+        .onChange(of: phase) { next in if next == .checked { editing = false } }
         .textInputAutocapitalization(.never)
         .autocorrectionDisabled()
         .duoFont(.heading)
@@ -489,7 +493,7 @@ private struct FillBlankQuestionView: View {
         .foregroundStyle(fieldForeground)
         .padding(.horizontal, 18)
         .padding(.vertical, 18)
-        .background(fieldBackground, in: .rect(cornerRadius: Radius.card))
+        .background(fieldBackground, in: RoundedRectangle(cornerRadius: Radius.card))
         .overlay {
             RoundedRectangle(cornerRadius: Radius.card)
                 .strokeBorder(fieldBorder, lineWidth: state == .default ? 2 : 2.5)
@@ -497,7 +501,7 @@ private struct FillBlankQuestionView: View {
         .modifier(ShakeEffect(animatableData: CGFloat(shakeTrigger)))
         .disabled(phase == .checked)
         .animation(reduceMotion ? nil : Motion.reveal, value: state)
-        .onChange(of: phase) { _, newPhase in
+        .onChange(of: phase) { newPhase in
             if newPhase == .checked, isCorrect == false {
                 withAnimation(reduceMotion ? nil : .linear(duration: 0.4)) { shakeTrigger += 1 }
             }
@@ -597,11 +601,11 @@ private struct WordOrderQuestionView: View {
                 }
                 .padding(12)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(DuoColors.primary.opacity(0.08), in: .rect(cornerRadius: Radius.card))
+                .background(DuoColors.primary.opacity(0.08), in: RoundedRectangle(cornerRadius: Radius.card))
                 .transition(.opacity)
             }
         }
-        .onChange(of: picked) { _, newValue in
+        .onChange(of: picked) { newValue in
             let text = newValue.map { question.options[$0] }.joined(separator: ",")
             if text != answer { onChange(text) }
         }
@@ -807,7 +811,7 @@ private struct MatchingQuestionView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(12)
             .frame(minHeight: 52)
-            .background(fill, in: .rect(cornerRadius: Radius.card))
+            .background(fill, in: RoundedRectangle(cornerRadius: Radius.card))
             .overlay {
                 RoundedRectangle(cornerRadius: Radius.card)
                     .strokeBorder(border, lineWidth: isActive || isWrong ? 2.5 : 2)

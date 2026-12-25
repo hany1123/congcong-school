@@ -27,8 +27,8 @@ struct OptionCardModifier: ViewModifier {
             .frame(minHeight: 40)
             .padding(.horizontal, 16)
             .padding(.vertical, 14)
-            .background(backgroundColor, in: .rect(cornerRadius: cornerRadius))
-            .background(DuoColors.surface, in: .rect(cornerRadius: cornerRadius))
+            .background(backgroundColor, in: RoundedRectangle(cornerRadius: cornerRadius))
+            .background(DuoColors.surface, in: RoundedRectangle(cornerRadius: cornerRadius))
             .overlay {
                 RoundedRectangle(cornerRadius: cornerRadius)
                     .strokeBorder(borderColor, lineWidth: borderWidth)

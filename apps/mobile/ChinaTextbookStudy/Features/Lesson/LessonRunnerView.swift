@@ -283,7 +283,7 @@ struct LessonRunnerView: View {
                 .tint(DuoColors.primary)
         }
         .padding(12)
-        .background(DuoColors.surface, in: .rect(cornerRadius: Radius.card))
+        .background(DuoColors.surface, in: RoundedRectangle(cornerRadius: Radius.card))
         .overlay {
             RoundedRectangle(cornerRadius: Radius.card)
                 .strokeBorder(DuoColors.border, lineWidth: 2)
@@ -380,7 +380,7 @@ struct LessonRunnerView: View {
                             }
                         }
                         .padding(14)
-                        .background(DuoColors.surface, in: .rect(cornerRadius: Radius.card))
+                        .background(DuoColors.surface, in: RoundedRectangle(cornerRadius: Radius.card))
                         .overlay {
                             RoundedRectangle(cornerRadius: Radius.card)
                                 .strokeBorder(

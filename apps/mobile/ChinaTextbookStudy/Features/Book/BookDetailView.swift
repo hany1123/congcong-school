@@ -117,7 +117,7 @@ struct BookDetailView: View {
                 },
                 onDismiss: { activeChest = nil }
             )
-            .presentationBackground(.clear)
+            .compatClearPresentationBackground()
         }
         // 0 心预拦截：先看倒计时/补心，别把孩子放进一节答不了错的课。
         .sheet(isPresented: $showZeroHeartsSheet) {
@@ -150,7 +150,7 @@ struct BookDetailView: View {
                     .foregroundStyle(DuoColors.darkInk)
             }
             .frame(maxWidth: .infinity, minHeight: 48)
-            .background(DuoColors.darkSurface, in: .rect(cornerRadius: 14))
+            .background(DuoColors.darkSurface, in: RoundedRectangle(cornerRadius: 14))
             .overlay {
                 RoundedRectangle(cornerRadius: 14)
                     .strokeBorder(DuoColors.darkSurfaceAlt, lineWidth: 2)

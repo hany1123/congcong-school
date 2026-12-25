@@ -81,7 +81,7 @@ struct StyledProgressBar: View {
         }
         .frame(height: height)
         .animation(reduceMotion ? nil : Motion.reveal, value: progress)
-        .onChange(of: sweepTrigger) { _, _ in
+        .onChange(of: sweepTrigger) { _ in
             runSweep()
         }
         .accessibilityElement(children: .ignore)

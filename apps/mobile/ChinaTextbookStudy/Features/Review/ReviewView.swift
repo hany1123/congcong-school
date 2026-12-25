@@ -164,11 +164,14 @@ struct ReviewView: View {
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 10)
-            .background(DuoColors.surface, in: .rect(cornerRadius: Radius.card))
+            .background(DuoColors.surface, in: RoundedRectangle(cornerRadius: Radius.card))
             .overlay {
                 RoundedRectangle(cornerRadius: Radius.card)
-                    .fill(active ? tint.opacity(0.08) : .clear)
-                    .strokeBorder(active ? tint : DuoColors.border, lineWidth: 2)
+                    .fill(active ? tint.opacity(0.08) : Color.clear)
+            }
+            .overlay {
+                RoundedRectangle(cornerRadius: Radius.card)
+                    .stroke(active ? tint : DuoColors.border, lineWidth: 2)
             }
         }
         .buttonStyle(ChunkyChipStyle(ledgeColor: active ? tint : DuoColors.border, isCapsule: false))

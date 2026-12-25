@@ -228,7 +228,7 @@ struct LearningFeedbackPanel: View {
                     }
                     .padding(.vertical, 3)
                 }
-                .scrollBounceBehavior(.basedOnSize)
+                .compatScrollBounceBasedOnSize()
                 .frame(maxHeight: typeSize.isAccessibilitySize ? 214 : 182)
                 .fixedSize(horizontal: false, vertical: true)
                 Button(buttonTitle, action: onContinue)

@@ -28,7 +28,7 @@ struct MainShell: View {
                 DuoColors.bg.ignoresSafeArea()
             }
         }
-        .onChange(of: path) { _, routes in
+        .onChange(of: path) { routes in
             switch routes.last {
             case .profile: selectTab(.profile)
             case .shop: selectTab(.shop)
@@ -40,7 +40,7 @@ struct MainShell: View {
         // 立刻进第一课 (ios-retention-11): the moment onboarding completes,
         // push the learner straight into lesson one — no empty home screen
         // between "I committed to a goal" and "I'm learning".
-        .onChange(of: progressStore.hasCompletedOnboarding) { _, done in
+        .onChange(of: progressStore.hasCompletedOnboarding) { done in
             if done, isBrandNewLearner { startFirstLessonAfterOnboarding() }
         }
         .overlay(alignment: .top) {
@@ -241,7 +241,7 @@ struct MainShell: View {
             .padding(.horizontal, 12)
             .padding(.vertical, 6)
             .frame(minHeight: 52)
-            .background(selected ? DuoColors.selectedFill : .clear, in: .rect(cornerRadius: Radius.card))
+            .background(selected ? DuoColors.selectedFill : .clear, in: RoundedRectangle(cornerRadius: Radius.card))
             .overlay {
                 if selected {
                     RoundedRectangle(cornerRadius: Radius.card)

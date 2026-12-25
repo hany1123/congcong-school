@@ -64,14 +64,14 @@ struct OnboardingView: View {
                     .padding(20)
                     .frame(maxWidth: .infinity)
                 }
-                .scrollBounceBehavior(.basedOnSize)
+                .compatScrollBounceBasedOnSize()
                 .id(step)
                 .transition(.opacity)
             }
             footer
         }
         .background(DuoColors.bg.ignoresSafeArea())
-        .onChange(of: selectedGrade) { _, _ in selectedBookId = nil }
+        .onChange(of: selectedGrade) { _ in selectedBookId = nil }
         .parentalApproval(isPresented: $showReminderApproval, reason: "开启学习提醒前，请家长确认。提醒只由这台设备发送，可以随时关闭。", onApprove: requestReminder)
     }
 
@@ -111,7 +111,7 @@ struct OnboardingView: View {
                 Text("五四制").tag("5-4")
             }
             .pickerStyle(.segmented)
-            .onChange(of: schoolSystem) { _, system in
+            .onChange(of: schoolSystem) { system in
                 selectedBookId = nil
                 if system == "5-4" { selectedGrade = min(selectedGrade, 5) }
             }
@@ -210,7 +210,7 @@ struct OnboardingView: View {
                             .foregroundStyle(selected ? DuoColors.successInk : DuoColors.border)
                     }
                     .padding(16)
-                    .background(selected ? DuoColors.correctFill : DuoColors.surface, in: .rect(cornerRadius: Radius.card))
+                    .background(selected ? DuoColors.correctFill : DuoColors.surface, in: RoundedRectangle(cornerRadius: Radius.card))
                     .overlay {
                         RoundedRectangle(cornerRadius: Radius.card)
                             .strokeBorder(selected ? DuoColors.primary : DuoColors.border, lineWidth: 2)

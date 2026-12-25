@@ -91,7 +91,7 @@ struct ShopView: View {
                     .foregroundStyle(notice.success ? DuoColors.successInk : DuoColors.errorInk)
                     .padding(Space.l)
                     .background(notice.success ? DuoColors.correctFill : DuoColors.wrongFill,
-                                in: .rect(cornerRadius: Radius.card))
+                                in: RoundedRectangle(cornerRadius: Radius.card))
                     .padding(Space.m)
                     .allowsHitTesting(false)
                     .transition(.opacity)
@@ -99,7 +99,7 @@ struct ShopView: View {
         }
         .task(id: notice?.id) {
             guard let notice else { return }
-            AccessibilityNotification.Announcement(notice.message).post()
+            UIAccessibility.post(notification: .announcement, argument: notice.message)
             do {
                 try await Task.sleep(for: .seconds(2))
                 withAnimation(reduceMotion ? nil : Motion.reveal) { self.notice = nil }
@@ -176,7 +176,7 @@ struct ShopView: View {
                 .allowsHitTesting(false)
                 MarketAwning()
             }
-            .clipShape(.rect(cornerRadius: Radius.large))
+            .clipShape(RoundedRectangle(cornerRadius: Radius.large))
         }
     }
 
@@ -244,7 +244,7 @@ struct ShopView: View {
                 }
             }
             .padding(Space.m)
-            .background(DuoColors.surface, in: .rect(cornerRadius: Radius.card))
+            .background(DuoColors.surface, in: RoundedRectangle(cornerRadius: Radius.card))
             .overlay { RoundedRectangle(cornerRadius: Radius.card).strokeBorder(DuoColors.border, lineWidth: 2) }
         }
         .buttonStyle(ChunkyChipStyle(isCapsule: false))
@@ -338,7 +338,7 @@ struct ShopView: View {
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 6)
-            .background(DuoColors.surface, in: .rect(cornerRadius: Radius.card))
+            .background(DuoColors.surface, in: RoundedRectangle(cornerRadius: Radius.card))
             .overlay {
                 RoundedRectangle(cornerRadius: Radius.card)
                     .strokeBorder(equipped ? DuoColors.primary : DuoColors.border, lineWidth: equipped ? 2.5 : 2)
@@ -509,7 +509,7 @@ private struct CosmeticPreviewSheet<Preview: View>: View {
                 } else {
                     preview()
                         .frame(maxWidth: 280, minHeight: 180)
-                        .background(item.rarity.color.opacity(0.14), in: .rect(cornerRadius: Radius.large))
+                        .background(item.rarity.color.opacity(0.14), in: RoundedRectangle(cornerRadius: Radius.large))
                 }
 
                 VStack(spacing: 6) {
@@ -598,7 +598,7 @@ private struct OutfitPreview: View {
             .frame(maxWidth: .infinity, minHeight: 252)
             .background(LinearGradient(colors: [tint.opacity(0.08), tint.opacity(0.30)],
                                        startPoint: .top, endPoint: .bottom),
-                        in: .rect(cornerRadius: Radius.large))
+                        in: RoundedRectangle(cornerRadius: Radius.large))
             .accessibilityHidden(true)
 
             let layout = typeSize.isAccessibilitySize
@@ -637,7 +637,7 @@ private struct OutfitPreview: View {
             .padding(.vertical, 6)
             .frame(maxWidth: .infinity, minHeight: 50)
             .background(selected ? DuoColors.selectedFill : DuoColors.surface,
-                        in: .rect(cornerRadius: Radius.card))
+                        in: RoundedRectangle(cornerRadius: Radius.card))
             .overlay {
                 RoundedRectangle(cornerRadius: Radius.card)
                     .strokeBorder(selected ? DuoColors.selectedBorder : DuoColors.border, lineWidth: 2)

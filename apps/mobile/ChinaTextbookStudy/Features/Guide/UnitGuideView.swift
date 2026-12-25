@@ -64,7 +64,7 @@ struct UnitGuideView: View {
                 }
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
-            .onChange(of: pageIdx) { _, _ in
+            .onChange(of: pageIdx) { _ in
                 HapticEngine.shared.tap()
                 audioPlayer.stop()
             }
@@ -146,7 +146,7 @@ struct UnitGuideView: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 18)
                     .padding(.horizontal, 14)
-                    .background(DuoColors.correctFill, in: .rect(cornerRadius: Radius.card))
+                    .background(DuoColors.correctFill, in: RoundedRectangle(cornerRadius: Radius.card))
                     .overlay {
                         RoundedRectangle(cornerRadius: Radius.card)
                             .strokeBorder(DuoColors.correctBorder, lineWidth: 2)
@@ -194,7 +194,7 @@ struct UnitGuideView: View {
                 }
             }
             .padding(18)
-            .background(DuoColors.surface, in: .rect(cornerRadius: Radius.large))
+            .background(DuoColors.surface, in: RoundedRectangle(cornerRadius: Radius.large))
             .overlay {
                 RoundedRectangle(cornerRadius: Radius.large)
                     .strokeBorder(DuoColors.border, lineWidth: 2)

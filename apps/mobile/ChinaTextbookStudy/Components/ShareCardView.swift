@@ -151,7 +151,7 @@ struct StreakShareCardView: View {
                 }
                 .padding(.horizontal, 14)
                 .padding(.vertical, 12)
-                .background(DuoColors.polar, in: .rect(cornerRadius: 16))
+                .background(DuoColors.polar, in: RoundedRectangle(cornerRadius: 16))
 
                 Spacer()
 

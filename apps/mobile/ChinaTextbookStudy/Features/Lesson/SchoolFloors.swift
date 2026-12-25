@@ -24,7 +24,7 @@ struct SchoolFloors: View {
         }
         .padding(.top, 88).padding(.bottom, 28)
         .background { Campus() }
-        .clipShape(.rect(cornerRadius: 26))
+        .clipShape(RoundedRectangle(cornerRadius: 26))
         .frame(maxWidth: 500)
     }
 
@@ -53,7 +53,7 @@ struct SchoolFloors: View {
                                 Color.white.opacity(0.22)
                                 Color.white.frame(width: 3)
                                 Color.clear
-                            }.clipShape(.rect(cornerRadius: 5))
+                            }.clipShape(RoundedRectangle(cornerRadius: 5))
                         }
                         .overlay(alignment: .top) { Capsule().fill(.white.opacity(0.78)).frame(height: 3).padding(4) }
                         .overlay { RoundedRectangle(cornerRadius: 5).strokeBorder(.white, lineWidth: 2.5) }
@@ -69,7 +69,7 @@ struct SchoolFloors: View {
                 }
                 .foregroundStyle(active ? .white : Color(hex: 0x934C19))
                 .frame(minWidth: 63, minHeight: 35)
-                .background(active ? color : .white, in: .rect(cornerRadius: 11))
+                .background(active ? color : .white, in: RoundedRectangle(cornerRadius: 11))
                 .shadow(color: .black.opacity(0.13), radius: 0, y: 3)
             }
             .padding(.horizontal, 10)

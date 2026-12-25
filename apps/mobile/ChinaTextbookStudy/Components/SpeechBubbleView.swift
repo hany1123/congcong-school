@@ -14,7 +14,7 @@ struct SpeechBubbleView: View {
             .foregroundStyle(toneColor)
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
-            .background(toneColor.opacity(0.10), in: .rect(cornerRadius: 12))
+            .background(toneColor.opacity(0.10), in: RoundedRectangle(cornerRadius: 12))
             .overlay {
                 RoundedRectangle(cornerRadius: 12)
                     .strokeBorder(toneColor.opacity(0.25), lineWidth: 1.5)

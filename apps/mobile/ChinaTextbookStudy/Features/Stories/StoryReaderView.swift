@@ -97,7 +97,7 @@ struct StoryReaderView: View {
                 case .result:  resultPhase(story)
                 }
             } else if let readerError {
-                ContentUnavailableView("暂时无法打开故事", systemImage: "book.closed", description: Text(readerError))
+                CompatContentUnavailableView("暂时无法打开故事", systemImage: "book.closed", description: Text(readerError))
             } else {
                 ProgressView().tint(DuoColors.primary)
             }
@@ -149,7 +149,7 @@ struct StoryReaderView: View {
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 LearningActionDock { bottomAction(story) }
             }
-            .onChange(of: audioPlayer.nowPlayingIndex) { _, idx in
+            .onChange(of: audioPlayer.nowPlayingIndex) { idx in
                 if let idx, idx < story.sentences.count {
                     withAnimation(reduceMotion ? nil : Motion.reveal) { proxy.scrollTo(idx, anchor: .center) }
                 }
@@ -183,7 +183,7 @@ struct StoryReaderView: View {
                 .frame(height: 120)
             }
         }
-        .clipShape(.rect(cornerRadius: Radius.card))
+        .clipShape(RoundedRectangle(cornerRadius: Radius.card))
         .overlay { RoundedRectangle(cornerRadius: Radius.card).strokeBorder(DuoColors.border, lineWidth: 2) }
     }
 
@@ -198,7 +198,7 @@ struct StoryReaderView: View {
             SlowTTSButton(path: s.audio, size: 16, highlightIndex: index)
         }
         .padding(Space.s)
-        .background(active ? DuoColors.primary.opacity(0.10) : Color.clear, in: .rect(cornerRadius: Radius.control))
+        .background(active ? DuoColors.primary.opacity(0.10) : Color.clear, in: RoundedRectangle(cornerRadius: Radius.control))
     }
 
     /// Bottom of the reading phase: quiz entry, or a listen-gated completion

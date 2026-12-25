@@ -93,7 +93,7 @@ struct SettingsView: View {
                         .frame(maxWidth: .infinity, minHeight: 66)
                         .padding(.vertical, Space.xs)
                         .background(selected ? DuoColors.selectedFill : DuoColors.surfaceAlt,
-                                    in: .rect(cornerRadius: Radius.control))
+                                    in: RoundedRectangle(cornerRadius: Radius.control))
                         .overlay {
                             RoundedRectangle(cornerRadius: Radius.control)
                                 .strokeBorder(selected ? DuoColors.selectedBorder : DuoColors.border, lineWidth: 2)
@@ -173,7 +173,7 @@ struct SettingsView: View {
             }
             .padding(.horizontal, 14)
             .padding(.top, 4)
-            .background(DuoColors.surface, in: .rect(cornerRadius: Radius.card))
+            .background(DuoColors.surface, in: RoundedRectangle(cornerRadius: Radius.card))
             .overlay { RoundedRectangle(cornerRadius: Radius.card).strokeBorder(DuoColors.border, lineWidth: 2) }
         }
     }
@@ -211,7 +211,7 @@ struct SettingsView: View {
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 4)
-            .background(DuoColors.surface, in: .rect(cornerRadius: Radius.card))
+            .background(DuoColors.surface, in: RoundedRectangle(cornerRadius: Radius.card))
             .overlay { RoundedRectangle(cornerRadius: Radius.card).strokeBorder(DuoColors.border, lineWidth: 2) }
         }
     }
@@ -304,7 +304,7 @@ struct SettingsView: View {
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 4)
-            .background(DuoColors.surface, in: .rect(cornerRadius: Radius.card))
+            .background(DuoColors.surface, in: RoundedRectangle(cornerRadius: Radius.card))
             .overlay { RoundedRectangle(cornerRadius: Radius.card).strokeBorder(DuoColors.border, lineWidth: 2) }
         }
         .fileImporter(
@@ -451,7 +451,7 @@ struct SettingsView: View {
                     .foregroundStyle(DuoColors.inkMuted)
             }
             .padding(16)
-            .background(DuoColors.surface, in: .rect(cornerRadius: Radius.card))
+            .background(DuoColors.surface, in: RoundedRectangle(cornerRadius: Radius.card))
             .overlay { RoundedRectangle(cornerRadius: Radius.card).strokeBorder(DuoColors.border, lineWidth: 2) }
         }
     }
@@ -571,7 +571,7 @@ struct ReportsListSheet: View {
                                 Spacer(minLength: 0)
                             }
                             .padding(12)
-                            .background(DuoColors.surface, in: .rect(cornerRadius: Radius.card))
+                            .background(DuoColors.surface, in: RoundedRectangle(cornerRadius: Radius.card))
                             .overlay {
                                 RoundedRectangle(cornerRadius: Radius.card)
                                     .strokeBorder(DuoColors.border, lineWidth: 2)

@@ -134,12 +134,8 @@ struct DownloadCenter: View {
             .background(DuoColors.bg.ignoresSafeArea())
             .navigationTitle("下载管理")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("完成") { dismiss() }.accessibilityIdentifier("downloads-done")
-                }
-            }
-            .searchable(text: $query, isPresented: $searching, placement: .navigationBarDrawer(displayMode: .always), prompt: "搜索课本、年级或学科")
+            .navigationBarItems(trailing: Button("完成") { dismiss() }.accessibilityIdentifier("downloads-done"))
+            .searchable(text: $query, prompt: "搜索课本、年级或学科")
             .task { await load() }
             .task(id: downloader.libraryRevision) {
                 let root = DataLoader.shared.sandboxDataRoot.deletingLastPathComponent()
@@ -164,7 +160,7 @@ struct DownloadCenter: View {
                 .duoFont(.caption).foregroundStyle(DuoColors.inkMuted)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(14).background(DuoColors.selectedFill, in: .rect(cornerRadius: Radius.card))
+        .padding(14).background(DuoColors.selectedFill, in: RoundedRectangle(cornerRadius: Radius.card))
     }
 
     private func row(_ book: Book, entry: ManifestEntry) -> some View {

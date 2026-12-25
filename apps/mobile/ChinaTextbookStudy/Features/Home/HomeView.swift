@@ -63,7 +63,7 @@ struct HomeView: View {
                     reloadOutline()   // refresh the claimed chest's node
                 }
             )
-            .presentationBackground(.clear)
+            .compatClearPresentationBackground()
         }
         .toolbar(.hidden, for: .navigationBar)
         // 联赛周一结算幕（Wave E1）：打开 app 落在首页时若上周结果没看，
@@ -84,7 +84,7 @@ struct HomeView: View {
         )) {
             if let claim = progressStore.pendingDailyReward {
                 DailyRewardCard(claim: claim) { progressStore.pendingDailyReward = nil }
-                    .presentationBackground(.clear)
+                    .compatClearPresentationBackground()
             }
         }
         // 0 心预拦截：先看倒计时/补心，别把孩子放进一节答不了错的课。
@@ -110,11 +110,11 @@ struct HomeView: View {
             if let id = activeBook?.id, !downloader.hasBookData(id) { metasBookId = nil }
             reloadOutline()
         }
-        .onChange(of: downloader.libraryRevision) { _, _ in
+        .onChange(of: downloader.libraryRevision) { _ in
             metasBookId = nil
             reloadOutline()
         }
-        .onChange(of: progressStore.activeBookId) { _, _ in reloadOutline() }
+        .onChange(of: progressStore.activeBookId) { _ in reloadOutline() }
     }
 
     // MARK: - Main path layout
@@ -297,7 +297,7 @@ struct HomeView: View {
                 Text(label).duoFont(.caption).foregroundStyle(DuoColors.ink)
             }
             .frame(maxWidth: .infinity, minHeight: 44)
-            .background(DuoColors.surface, in: .rect(cornerRadius: Radius.control))
+            .background(DuoColors.surface, in: RoundedRectangle(cornerRadius: Radius.control))
             .overlay { RoundedRectangle(cornerRadius: Radius.control).strokeBorder(DuoColors.border, lineWidth: 2) }
         }
         .buttonStyle(.plain)
@@ -384,7 +384,7 @@ private struct HomeStatsStrip: View {
                         .foregroundStyle(.white)
                         .padding(.horizontal, 7)
                         .frame(height: 30)
-                        .background(DuoColors.underWhite(subject.accent), in: .rect(cornerRadius: 9))
+                        .background(DuoColors.underWhite(subject.accent), in: RoundedRectangle(cornerRadius: 9))
                         .background { RoundedRectangle(cornerRadius: 9).fill(DuoColors.underWhite(subject.accentDark, minimum: 6)).offset(y: 3) }
                         .fixedSize()
                     ViewThatFits(in: .horizontal) {
@@ -602,7 +602,7 @@ private struct StreakDetailSheet: View {
                 }
                 .padding(14)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(DuoColors.darkSurface, in: .rect(cornerRadius: 16))
+                .background(DuoColors.darkSurface, in: RoundedRectangle(cornerRadius: 16))
                 .overlay {
                     RoundedRectangle(cornerRadius: 16)
                         .strokeBorder(DuoColors.darkSurfaceAlt, lineWidth: 2)
@@ -646,7 +646,7 @@ private struct StreakDetailSheet: View {
                             .accessibilityIdentifier("streak-makeup")
                         }
                         .padding(14)
-                        .background(DuoColors.fox.opacity(0.12), in: .rect(cornerRadius: 16))
+                        .background(DuoColors.fox.opacity(0.12), in: RoundedRectangle(cornerRadius: 16))
                         .overlay {
                             RoundedRectangle(cornerRadius: 16)
                                 .strokeBorder(DuoColors.fox.opacity(0.4), lineWidth: 2)
@@ -668,7 +668,7 @@ private struct StreakDetailSheet: View {
                         Spacer()
                     }
                     .padding(14)
-                    .background(DuoColors.darkSurface, in: .rect(cornerRadius: 16))
+                    .background(DuoColors.darkSurface, in: RoundedRectangle(cornerRadius: 16))
                     .overlay {
                         RoundedRectangle(cornerRadius: 16)
                             .strokeBorder(DuoColors.darkSurfaceAlt, lineWidth: 2)
@@ -742,7 +742,7 @@ private struct GemShopSheet: View {
                 }
                 .padding(16)
                 .frame(maxWidth: .infinity)
-                .background(DuoColors.secondary.opacity(0.14), in: .rect(cornerRadius: 18))
+                .background(DuoColors.secondary.opacity(0.14), in: RoundedRectangle(cornerRadius: 18))
                 .overlay {
                     RoundedRectangle(cornerRadius: 18)
                         .strokeBorder(DuoColors.secondary.opacity(0.4), lineWidth: 2)
@@ -755,7 +755,7 @@ private struct GemShopSheet: View {
                         .padding(.horizontal, 12)
                         .padding(.vertical, 8)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(DuoColors.primary.opacity(0.15), in: .rect(cornerRadius: 10))
+                        .background(DuoColors.primary.opacity(0.15), in: RoundedRectangle(cornerRadius: 10))
                 }
 
                 Text("宝石商店")
@@ -852,7 +852,7 @@ private struct GemShopSheet: View {
                 )
             }
             .padding(14)
-            .background(DuoColors.darkSurface, in: .rect(cornerRadius: 16))
+            .background(DuoColors.darkSurface, in: RoundedRectangle(cornerRadius: 16))
             .overlay {
                 RoundedRectangle(cornerRadius: 16)
                     .strokeBorder(DuoColors.darkSurfaceAlt, lineWidth: 2)
@@ -917,7 +917,7 @@ struct HeartDetailSheet: View {
                     }
                     .padding(.horizontal, 12)
                     .padding(.vertical, 8)
-                    .background(DuoColors.secondary.opacity(0.14), in: .rect(cornerRadius: 12))
+                    .background(DuoColors.secondary.opacity(0.14), in: RoundedRectangle(cornerRadius: 12))
                     .overlay {
                         RoundedRectangle(cornerRadius: 12)
                             .strokeBorder(DuoColors.secondary.opacity(0.35), lineWidth: 2)
@@ -1023,7 +1023,7 @@ private struct BookPickerSheet: View {
                         Text("五四制").tag("5-4")
                     }
                     .pickerStyle(.segmented)
-                    .onChange(of: schoolSystem) { _, value in
+                    .onChange(of: schoolSystem) { value in
                         if value == "5-4" && selectedGrade > 5 { selectedGrade = 5 }
                     }
                     Toggle("显示旧版教材", isOn: $includeLegacy)
@@ -1230,7 +1230,7 @@ private struct BookPickerSheet: View {
                 }
             }
             .padding(14)
-            .background(DuoColors.darkSurface, in: .rect(cornerRadius: 18))
+            .background(DuoColors.darkSurface, in: RoundedRectangle(cornerRadius: 18))
             .overlay {
                 RoundedRectangle(cornerRadius: 18)
                     .strokeBorder(borderColor, lineWidth: 2)

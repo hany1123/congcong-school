@@ -1,0 +1,82 @@
+name: Build TrollStore IPA (iOS 16)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15-intel
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate --spec project.yml
+
+      - name: Build arm64 iphoneos (unsigned)
+        run: |
+          set -o pipefail
+          xcodebuild -project ChinaTextbookStudy.xcodeproj \
+            -scheme ChinaTextbookStudy \
+            -configuration Release \
+            -sdk iphoneos \
+            -arch arm64 \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            ONLY_ACTIVE_ARCH=NO \
+            build 2>&1 | tee build-xcode.log
+
+      - name: Ad-hoc sign and package IPA
+        run: |
+          set -euo pipefail
+          APP="build/DerivedData/Build/Products/Release-iphoneos/ChinaTextbookStudy.app"
+          test -d "$APP"
+          echo "--- Info.plist key metadata ---"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist"
+          /usr/libexec/PlistBuddy -c "Print :MinimumOSVersion" "$APP/Info.plist"
+          echo "--- Mach-O arch ---"
+          file "$APP/ChinaTextbookStudy"
+          if [ -d "$APP/PlugIns" ]; then
+            find "$APP/PlugIns" -name "*.appex" -maxdepth 1 -print0 | while IFS= read -r -d '' ext; do
+              codesign --force --sign - --generate-entitlement-der "$ext"
+            done
+          fi
+          codesign --force --sign - --entitlements TrollStore.entitlements --generate-entitlement-der "$APP"
+          codesign --verify --deep --strict --verbose=2 "$APP"
+          mkdir -p build/Payload
+          rm -rf build/Payload/ChinaTextbookStudy.app
+          cp -R "$APP" build/Payload/
+          (cd build && zip -qry ../CongcongSchool-iOS16-TrollStore.ipa Payload)
+          shasum -a 256 CongcongSchool-iOS16-TrollStore.ipa | tee SHA256SUMS.txt
+          ls -lh CongcongSchool-iOS16-TrollStore.ipa
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: congcong-ios16-trollstore-ipa
+          path: |
+            CongcongSchool-iOS16-TrollStore.ipa
+            SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xcode-build-log
+          path: build-xcode.log
+          if-no-files-found: ignore
+          retention-days: 7

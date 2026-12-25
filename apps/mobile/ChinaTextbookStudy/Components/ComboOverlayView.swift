@@ -25,7 +25,7 @@ struct ComboOverlayView: View {
                 startPoint: .topLeading,
                 endPoint: .bottomTrailing
             ),
-            in: .rect(cornerRadius: 20)
+            in: RoundedRectangle(cornerRadius: 20)
         )
         .shadow(color: Color(hex: 0xB45A00).opacity(0.4), radius: 0, x: 0, y: 8)
         .scaleEffect(scale)

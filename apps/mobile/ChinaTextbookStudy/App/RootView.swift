@@ -53,7 +53,7 @@ struct RootView: View {
         .preferredColorScheme(effectiveColorScheme)
         .tint(DuoColors.primary)
         .onAppear { progressStore.applyEquippedTheme() }
-        .onChange(of: progressStore.equippedTheme) { _, _ in
+        .onChange(of: progressStore.equippedTheme) { _ in
             progressStore.applyEquippedTheme()
         }
         // First-run onboarding covers the shell until the learner picks a
@@ -103,11 +103,23 @@ struct RootView: View {
         // An app left in the background overnight must not wake up showing
         // yesterday: re-sync clocked state on every return to foreground and
         // whenever the calendar day rolls over while we stay frontmost.
-        .onChange(of: scenePhase) { _, phase in
+        .onChange(of: scenePhase) { phase in
             if phase == .active { progressStore.refreshForNow() }
         }
         .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in
             progressStore.refreshForNow()
+        }
+        .task { await UpdateChecker.shared.check() }
+        .alert("发现新版本", isPresented: Binding(
+            get: { UpdateChecker.shared.available != nil },
+            set: { if !$0 { UpdateChecker.shared.available = nil } }
+        )) {
+            Button("稍后", role: .cancel) {}
+            Button("前往更新") { UpdateChecker.shared.openUpdatePage() }
+        } message: {
+            if let info = UpdateChecker.shared.available {
+                Text("新版本 \(info.version) (\(info.build)) 已发布。\(info.notes ?? "")\n下载 IPA 后请在「文件」中分享给 TrollStore 安装。")
+            }
         }
     }
 
@@ -286,7 +298,7 @@ struct BookListView: View {
                 .foregroundStyle(DuoColors.inkSofter)
         }
         .padding(14)
-        .background(DuoColors.surface, in: .rect(cornerRadius: Radius.card))
+        .background(DuoColors.surface, in: RoundedRectangle(cornerRadius: Radius.card))
         .overlay {
             RoundedRectangle(cornerRadius: Radius.card)
                 .strokeBorder(DuoColors.border, lineWidth: 2)

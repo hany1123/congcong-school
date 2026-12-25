@@ -174,7 +174,7 @@ struct LeagueView: View {
                             .foregroundStyle(DuoColors.ink)
                             .padding(.horizontal, Space.l)
                             .frame(minHeight: 48)
-                            .background(DuoColors.selectedFill, in: .rect(cornerRadius: Radius.control))
+                            .background(DuoColors.selectedFill, in: RoundedRectangle(cornerRadius: Radius.control))
                         }
                         .buttonStyle(.plain)
                         .accessibilityHint("定位到我的排名")
@@ -247,7 +247,7 @@ struct LeagueView: View {
         .padding(.vertical, 16)
         .padding(.horizontal, 16)
         .frame(maxWidth: .infinity)
-        .background(DuoColors.surface, in: .rect(cornerRadius: Radius.large))
+        .background(DuoColors.surface, in: RoundedRectangle(cornerRadius: Radius.large))
         .overlay {
             RoundedRectangle(cornerRadius: Radius.large)
                 .strokeBorder(Color(hex: tier.colorHex).opacity(0.5), lineWidth: 2)
@@ -310,7 +310,7 @@ struct LeagueView: View {
         .padding(.vertical, 10)
         .background(
             entry.isUser ? DuoColors.primary.opacity(0.12) : Color.clear,
-            in: .rect(cornerRadius: Radius.card)
+            in: RoundedRectangle(cornerRadius: Radius.card)
         )
         .overlay {
             RoundedRectangle(cornerRadius: Radius.card)

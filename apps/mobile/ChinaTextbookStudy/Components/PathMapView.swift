@@ -34,6 +34,7 @@ struct PathMapView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var selectedIndex: Int?
+    @State private var previousCurrent: Int?
     @AccessibilityFocusState private var previewFocused: Bool
     @State private var lockedShake = 0
     @State private var lockedIndex: Int?
@@ -125,7 +126,7 @@ struct PathMapView: View {
                                 .font(.system(size: 20, weight: .black))
                                 .foregroundStyle(DuoColors.linkInk)
                                 .frame(width: 48, height: 48)
-                                .background(DuoColors.surface, in: .rect(cornerRadius: Radius.card))
+                                .background(DuoColors.surface, in: RoundedRectangle(cornerRadius: Radius.card))
                                 .overlay { RoundedRectangle(cornerRadius: Radius.card).strokeBorder(DuoColors.border, lineWidth: 2) }
                                 .background { RoundedRectangle(cornerRadius: Radius.card).fill(DuoColors.border).offset(y: 3) }
                         }
@@ -137,9 +138,12 @@ struct PathMapView: View {
                 }
                 .overlay(alignment: .bottom) { lockedToast }
                 .onAppear {
+                    previousCurrent = current
                     if let current, current > 1 { scroll(proxy, to: current, animated: false) }
                 }
-                .onChange(of: current) { old, new in
+                .onChange(of: current) { new in
+                    let old = previousCurrent
+                    previousCurrent = new
                     selectedIndex = nil
                     if let old, lessons.indices.contains(old), lessons[old].status == .completed, !reduceMotion {
                         celebrationId = lessons[old].id
@@ -198,7 +202,7 @@ struct PathMapView: View {
                     .task(id: node.id) { previewFocused = true }
                 }
                 .id(node.id)
-                .scrollBounceBehavior(.basedOnSize)
+                .compatScrollBounceBasedOnSize()
                 .frame(maxHeight: 144)
                 .fixedSize(horizontal: false, vertical: true)
                 Button { withAnimation(reduceMotion ? nil : Motion.press) { selectedIndex = nil } } label: {
@@ -263,7 +267,7 @@ struct PathMapView: View {
                         .padding(.horizontal, 8)
                         .frame(minHeight: 44)
                         .foregroundStyle(DuoColors.underWhite(colors.ledge))
-                        .background(.white, in: .rect(cornerRadius: Radius.control))
+                        .background(.white, in: RoundedRectangle(cornerRadius: Radius.control))
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("jump-here-u\(unit.id)")
@@ -278,7 +282,7 @@ struct PathMapView: View {
                     PathEmblem(kind: .book)
                         .frame(width: 42, height: 42)
                         .frame(width: 56, height: 52)
-                        .background(.white.opacity(0.20), in: .rect(cornerRadius: 16))
+                        .background(.white.opacity(0.20), in: RoundedRectangle(cornerRadius: 16))
                         .overlay { RoundedRectangle(cornerRadius: 16).strokeBorder(.white.opacity(0.62), lineWidth: 2) }
                         .background { RoundedRectangle(cornerRadius: 16).fill(colors.ledge.opacity(0.65)).offset(y: 4) }
                 }
@@ -407,7 +411,7 @@ struct PathMapView: View {
             }
             .padding(14)
             .multilineTextAlignment(.leading)
-            .background(DuoColors.selectedFill, in: .rect(cornerRadius: Radius.card))
+            .background(DuoColors.selectedFill, in: RoundedRectangle(cornerRadius: Radius.card))
             .overlay { RoundedRectangle(cornerRadius: Radius.card).strokeBorder(DuoColors.selectedBorder, lineWidth: 2) }
         }
         .buttonStyle(ChunkyChipStyle(ledgeColor: DuoColors.selectedBorder, isCapsule: false))
@@ -948,7 +952,7 @@ private struct CelebrationPop: ViewModifier {
     func body(content: Content) -> some View {
         content
             .scaleEffect(active && popped ? 1.0 : (active ? 0.98 : 1.0))
-            .onChange(of: active) { _, isActive in
+            .onChange(of: active) { isActive in
                 guard isActive else { popped = false; return }
                 withAnimation(.spring(response: 0.35, dampingFraction: 0.45)) { popped = true }
             }
