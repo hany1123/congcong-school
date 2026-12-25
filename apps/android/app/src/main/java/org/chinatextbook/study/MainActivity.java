@@ -250,7 +250,12 @@ public class MainActivity extends Activity {
                     try { unregisterReceiver(this); } catch (Exception ignored) {}
                 }
             };
-            registerReceiver(receiver, new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE));
+            IntentFilter filter = new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE);
+            if (android.os.Build.VERSION.SDK_INT >= 33) {
+                registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED);
+            } else {
+                registerReceiver(receiver, filter);
+            }
         } catch (Exception e) {
             openExternal(apkUrl);
         }
