@@ -1,4 +1,4 @@
-name: Sync upstream & build auto-update IPA/APK
+name: Sync upstream & build Android tablet APK
 
 on:
   schedule:
@@ -98,48 +98,8 @@ jobs:
           path: CongcongSchool-Android-Tablet.apk
           retention-days: 1
 
-  build-ios:
-    needs: sync
-    if: needs.sync.outputs.changed == 'true'
-    runs-on: macos-15
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ios16-trollstore
-          fetch-depth: 0
-      - name: Install XcodeGen
-        run: brew install xcodegen
-      - name: Build iOS 16.3 TrollStore IPA
-        working-directory: apps/mobile
-        run: |
-          set -euo pipefail
-          xcodegen generate --spec project.yml
-          xcodebuild -project ChinaTextbookStudy.xcodeproj \
-            -scheme ChinaTextbookStudy -configuration Release \
-            -sdk iphoneos -arch arm64 -derivedDataPath build/DerivedData \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO ONLY_ACTIVE_ARCH=NO build
-          APP="build/DerivedData/Build/Products/Release-iphoneos/ChinaTextbookStudy.app"
-          if [ -d "$APP/PlugIns" ]; then
-            find "$APP/PlugIns" -name "*.appex" -maxdepth 1 -print0 | while IFS= read -r -d '' ext; do
-              codesign --force --sign - --generate-entitlement-der "$ext"
-            done
-          fi
-          codesign --force --sign - --entitlements TrollStore.entitlements --generate-entitlement-der "$APP"
-          codesign --verify --deep --strict "$APP"
-          mkdir -p build/Payload ../../../dist
-          rm -rf build/Payload/ChinaTextbookStudy.app
-          cp -R "$APP" build/Payload/
-          (cd build && zip -qry ../../../dist/CongcongSchool-iOS16-TrollStore.ipa Payload)
-          ls -lh ../../dist/CongcongSchool-iOS16-TrollStore.ipa
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ios-ipa
-          path: dist/CongcongSchool-iOS16-TrollStore.ipa
-          retention-days: 1
-
-  publish:
-    needs: [sync, build-android, build-ios]
+  publish-android:
+    needs: [sync, build-android]
     if: needs.sync.outputs.changed == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -152,33 +112,15 @@ jobs:
         with:
           name: android-apk
           path: dist
-      - uses: actions/download-artifact@v4
-        with:
-          name: ios-ipa
-          path: dist
-      - name: Publish manifests and GitHub Release
+      - name: Publish Android manifest and Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           BUILD_NUMBER: ${{ needs.sync.outputs.build }}
           UPSTREAM_SHA: ${{ needs.sync.outputs.upstream_sha }}
         run: |
           set -euo pipefail
-          IPA_SHA=$(sha256sum dist/CongcongSchool-iOS16-TrollStore.ipa | awk '{print $1}')
           APK_SHA=$(sha256sum dist/CongcongSchool-Android-Tablet.apk | awk '{print $1}')
-          BASE="https://github.com/hany1123/congcong-school/releases/download/ios16-auto"
-          cat > release/auto-update.json <<EOF
-          {
-            "platform": "ios-trollstore",
-            "version": "1.0",
-            "build": ${BUILD_NUMBER},
-            "upstreamSha": "${UPSTREAM_SHA}",
-            "publishedAt": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
-            "ipaUrl": "${BASE}/CongcongSchool-iOS16-TrollStore.ipa",
-            "sha256": "${IPA_SHA}",
-            "minIos": "16.3",
-            "notes": "上游 ${UPSTREAM_SHA:0:7} 自动同步构建。"
-          }
-          EOF
+          BASE="https://github.com/hany1123/congcong-school/releases/download/android-auto"
           cat > release/auto-update-android.json <<EOF
           {
             "platform": "android-tablet",
@@ -195,13 +137,11 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A release
-          git diff --cached --quiet || git commit -m "Publish auto-update manifests (build ${BUILD_NUMBER})"
+          git diff --cached --quiet || git commit -m "Publish Android auto-update manifest (build ${BUILD_NUMBER})"
           git push origin HEAD:ios16-trollstore
-          gh release delete ios16-auto --yes >/dev/null 2>&1 || true
-          gh release create ios16-auto \
-            dist/CongcongSchool-iOS16-TrollStore.ipa \
+          gh release delete android-auto --yes >/dev/null 2>&1 || true
+          gh release create android-auto \
             dist/CongcongSchool-Android-Tablet.apk \
-            release/auto-update.json \
             release/auto-update-android.json \
-            --title "聪聪学堂 iOS 16.3 巨魔版 / 安卓平板版 (build ${BUILD_NUMBER})" \
-            --notes "自动同步上游 ${UPSTREAM_SHA}，iOS 16.3+ / TrollStore 与安卓平板安装包。"
+            --title "聪聪学堂安卓平板版 (build ${BUILD_NUMBER})" \
+            --notes "自动同步上游 ${UPSTREAM_SHA}，一屏平板适配与自动更新。"
