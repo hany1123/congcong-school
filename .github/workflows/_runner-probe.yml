@@ -1,3 +1,0 @@
-name: macOS runner probe
-on:/n  workflow_dispatch:/njobs:/n  probe:/n    runs-on: macos-15
-    steps:/n      - run: sw_vers
