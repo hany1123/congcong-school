@@ -34,7 +34,7 @@ jobs:
           git remote add upstream https://github.com/wuwangzhang1216/congcong-school.git || true
           git fetch upstream main --depth=1
           echo "UPSTREAM_SHA=$(git rev-parse FETCH_HEAD)" >> "$GITHUB_ENV"
-          echo "Upstream HEAD: $UPSTREAM_SHA"
+          echo "Upstream HEAD: $(git rev-parse FETCH_HEAD)"
 
       - name: Decide whether to rebuild
         id: check
@@ -60,6 +60,7 @@ jobs:
           echo "$build" > ios16-config/build-number.txt
           sed -i '' "s/CURRENT_PROJECT_VERSION: \".*\"/CURRENT_PROJECT_VERSION: \"$build\"/" apps/mobile/project.yml
           sed -i '' "s/versionCode [0-9]*/versionCode $build/" apps/android/app/build.gradle
+          sed -i '' "s/versionName '.*'/versionName '1.0.$build'/" apps/android/app/build.gradle
           echo "BUILD_NUMBER=$build" >> "$GITHUB_ENV"
 
       - name: Install XcodeGen
@@ -135,7 +136,7 @@ jobs:
           echo "$UPSTREAM_SHA" > release/upstream-sha.txt
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add release/auto-update.json release/auto-update-android.json release/upstream-sha.txt ios16-config/build-number.txt apps/mobile/project.yml apps/android/app/build.gradle
+          git add -A apps/mobile apps/android ios16-config release
           git diff --cached --quiet || git commit -m "Auto-sync upstream ${UPSTREAM_SHA:0:7} (build ${BUILD_NUMBER})"
           git push origin ios16-trollstore
           gh release delete ios16-auto --yes >/dev/null 2>&1 || true
