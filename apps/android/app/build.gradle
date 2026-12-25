@@ -12,8 +12,8 @@ android {
         applicationId 'org.chinatextbook.study'
         minSdk 23
         targetSdk 35
-        versionCode 8
-        versionName '1.0.8'
+        versionCode 9
+        versionName '1.0.9'
         buildConfigField 'String', 'WEB_APP_URL', '"' + webAppUrl.replace('\\', '\\\\').replace('"', '\\"') + '"'
     }
     buildFeatures { buildConfig true }
