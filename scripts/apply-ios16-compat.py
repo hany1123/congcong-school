@@ -79,9 +79,9 @@ def main():
                 lambda m: f".onChange(of: {m.group(1)}) {{ {m.group(3)} in"
                 if m.group(2) == "_" else m.group(0), out)
 
-        if "ContentUnavailableView(" in out:
-            n = out.count("ContentUnavailableView(")
-            out = out.replace("ContentUnavailableView(", "CompatContentUnavailableView(")
+        out, n = re.subn(r"(?<!Compat)ContentUnavailableView\(",
+                         "CompatContentUnavailableView(", out)
+        if n:
             note("ContentUnavailableView", True)
 
         for old, new, key in [
@@ -108,10 +108,12 @@ def main():
             path.write_text(out, encoding="utf-8")
 
     # Targeted structural changes.
-    replace_in(APP / "Components/PathMapView.swift",
-               "    @State private var selectedIndex: Int?\n",
-               "    @State private var selectedIndex: Int?\n    @State private var previousCurrent: Int?\n",
-               "PathMapView.state")
+    path_map = APP / "Components/PathMapView.swift"
+    if path_map.exists() and "previousCurrent" not in path_map.read_text(encoding="utf-8"):
+        replace_in(path_map,
+                   "    @State private var selectedIndex: Int?\n",
+                   "    @State private var selectedIndex: Int?\n    @State private var previousCurrent: Int?\n",
+                   "PathMapView.state")
     replace_in(APP / "Components/PathMapView.swift",
                "                .onAppear {\n                    if let current, current > 1 { scroll(proxy, to: current, animated: false) }\n                }\n"
                "                .onChange(of: current) { old, new in\n",
