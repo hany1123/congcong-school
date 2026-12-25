@@ -24,7 +24,7 @@ final class UpdateChecker: ObservableObject {
     @Published var available: UpdateInfo?
 
     private let manifestURL = URL(string:
-        "https://raw.githubusercontent.com/hany1123/congcong-school/ios16-trollstore/release/auto-update.json")!
+        "https://raw.githubusercontent.com/hany1123/congcong-school-ios16/main/release/auto-update.json")!
     private let lastCheckKey = "csf-ios-last-update-check"
 
     func check(force: Bool = false) async {
