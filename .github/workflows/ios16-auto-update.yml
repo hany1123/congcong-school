@@ -1,0 +1,149 @@
+name: Sync upstream & build auto-update IPA/APK
+
+on:
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Rebuild even when upstream has not changed
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ios16-auto-update
+  cancel-in-progress: true
+
+jobs:
+  sync-and-build:
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ios16-trollstore
+          fetch-depth: 0
+
+      - name: Fetch upstream main
+        run: |
+          git remote add upstream https://github.com/wuwangzhang1216/congcong-school.git || true
+          git fetch upstream main --depth=1
+          echo "UPSTREAM_SHA=$(git rev-parse FETCH_HEAD)" >> "$GITHUB_ENV"
+          echo "Upstream HEAD: $(git rev-parse FETCH_HEAD)"
+
+      - name: Decide whether to rebuild
+        id: check
+        run: |
+          prev=$(cat release/upstream-sha.txt 2>/dev/null || true)
+          if [ "$prev" = "$UPSTREAM_SHA" ] && [ "${{ inputs.force }}" != "true" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "Upstream unchanged; skipping build."
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Sync apps/mobile and apply iOS 16.3 compatibility
+        if: steps.check.outputs.changed == 'true'
+        run: |
+          git checkout FETCH_HEAD -- apps/mobile
+          python3 scripts/apply-ios16-compat.py
+
+      - name: Bump build numbers
+        if: steps.check.outputs.changed == 'true'
+        run: |
+          build=$(( $(cat ios16-config/build-number.txt) + 1 ))
+          echo "$build" > ios16-config/build-number.txt
+          sed -i '' "s/CURRENT_PROJECT_VERSION: \".*\"/CURRENT_PROJECT_VERSION: \"$build\"/" apps/mobile/project.yml
+          sed -i '' "s/versionCode [0-9]*/versionCode $build/" apps/android/app/build.gradle
+          sed -i '' "s/versionName '.*'/versionName '1.0.$build'/" apps/android/app/build.gradle
+          echo "BUILD_NUMBER=$build" >> "$GITHUB_ENV"
+
+      - name: Install XcodeGen
+        if: steps.check.outputs.changed == 'true'
+        run: brew install xcodegen
+
+      - name: Build iOS 16.3 TrollStore IPA
+        if: steps.check.outputs.changed == 'true'
+        working-directory: apps/mobile
+        run: |
+          set -euo pipefail
+          xcodegen generate --spec project.yml
+          xcodebuild -project ChinaTextbookStudy.xcodeproj \
+            -scheme ChinaTextbookStudy -configuration Release \
+            -sdk iphoneos -arch arm64 -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO ONLY_ACTIVE_ARCH=NO build
+          APP="build/DerivedData/Build/Products/Release-iphoneos/ChinaTextbookStudy.app"
+          if [ -d "$APP/PlugIns" ]; then
+            find "$APP/PlugIns" -name "*.appex" -maxdepth 1 -print0 | while IFS= read -r -d '' ext; do
+              codesign --force --sign - --generate-entitlement-der "$ext"
+            done
+          fi
+          codesign --force --sign - --entitlements TrollStore.entitlements --generate-entitlement-der "$APP"
+          codesign --verify --deep --strict "$APP"
+          mkdir -p build/Payload
+          rm -rf build/Payload/ChinaTextbookStudy.app
+          cp -R "$APP" build/Payload/
+          (cd build && zip -qry ../../../dist/CongcongSchool-iOS16-TrollStore.ipa Payload)
+          ls -lh ../../dist/CongcongSchool-iOS16-TrollStore.ipa
+
+      - name: Build Android tablet APK
+        if: steps.check.outputs.changed == 'true'
+        working-directory: apps/android
+        run: |
+          set -euo pipefail
+          ./gradlew --no-daemon assembleRelease
+          mkdir -p ../../dist
+          cp app/build/outputs/apk/release/app-release.apk ../../dist/CongcongSchool-Android-Tablet.apk
+          ls -lh ../../dist/CongcongSchool-Android-Tablet.apk
+
+      - name: Publish manifests and GitHub Release
+        if: steps.check.outputs.changed == 'true'
+        run: |
+          set -euo pipefail
+          IPA_SHA=$(shasum -a 256 dist/CongcongSchool-iOS16-TrollStore.ipa | awk '{print $1}')
+          APK_SHA=$(shasum -a 256 dist/CongcongSchool-Android-Tablet.apk | awk '{print $1}')
+          BASE="https://github.com/hany1123/congcong-school/releases/download/ios16-auto"
+          cat > release/auto-update.json <<EOF
+          {
+            "platform": "ios-trollstore",
+            "version": "1.0",
+            "build": ${BUILD_NUMBER},
+            "upstreamSha": "${UPSTREAM_SHA}",
+            "publishedAt": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+            "ipaUrl": "${BASE}/CongcongSchool-iOS16-TrollStore.ipa",
+            "sha256": "${IPA_SHA}",
+            "minIos": "16.3",
+            "notes": "上游 ${UPSTREAM_SHA:0:7} 自动同步构建。"
+          }
+          EOF
+          cat > release/auto-update-android.json <<EOF
+          {
+            "platform": "android-tablet",
+            "version": "1.0.${BUILD_NUMBER}",
+            "build": ${BUILD_NUMBER},
+            "upstreamSha": "${UPSTREAM_SHA}",
+            "publishedAt": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+            "apkUrl": "${BASE}/CongcongSchool-Android-Tablet.apk",
+            "sha256": "${APK_SHA}",
+            "notes": "一屏平板适配与上游 ${UPSTREAM_SHA:0:7} 自动同步构建。"
+          }
+          EOF
+          echo "$UPSTREAM_SHA" > release/upstream-sha.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A apps/mobile apps/android ios16-config release
+          git diff --cached --quiet || git commit -m "Auto-sync upstream ${UPSTREAM_SHA:0:7} (build ${BUILD_NUMBER})"
+          git push origin ios16-trollstore
+          gh release delete ios16-auto --yes >/dev/null 2>&1 || true
+          gh release create ios16-auto \
+            dist/CongcongSchool-iOS16-TrollStore.ipa \
+            dist/CongcongSchool-Android-Tablet.apk \
+            release/auto-update.json \
+            release/auto-update-android.json \
+            --title "聪聪学堂 iOS 16.3 巨魔版 / 安卓平板版 (build ${BUILD_NUMBER})" \
+            --notes "自动同步上游 ${UPSTREAM_SHA}，iOS 16.3+ / TrollStore 与安卓平板安装包。"
