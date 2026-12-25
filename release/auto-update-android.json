@@ -1,10 +1,10 @@
 {
   "platform": "android-tablet",
-  "version": "1.0.7",
-  "build": 7,
+  "version": "1.0.9",
+  "build": 9,
   "upstreamSha": "69b22888fe7da3e59a2a7931b6d82133f442a3e7",
-  "publishedAt": "2026-12-25T06:20:00Z",
-  "apkUrl": "https://github.com/hany1123/congcong-school/releases/download/ios16-auto/CongcongSchool-Android-Tablet.apk",
-  "sha256": "",
-  "notes": "一屏平板适配与自动更新检查。"
+  "publishedAt": "2026-12-25T08:30:09Z",
+  "apkUrl": "https://github.com/hany1123/congcong-school/releases/download/android-auto/CongcongSchool-Android-Tablet.apk",
+  "sha256": "0779eec2e361b6caa1aa06c4278f485fc8571a125ef80b41aa4bc91eca417036",
+  "notes": "一屏平板适配与上游 69b2288 自动同步构建。"
 }
