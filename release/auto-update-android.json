@@ -1,10 +1,10 @@
 {
   "platform": "android-tablet",
-  "version": "1.0.10",
-  "build": 10,
-  "upstreamSha": "b546f626b5791ff53b6e1b16530c9883538a8b9d",
-  "publishedAt": "2026-12-27T06:09:01Z",
+  "version": "1.0.11",
+  "build": 11,
+  "upstreamSha": "4ab1ac59d5b1a3de6e88cdb883bd47765199a96b",
+  "publishedAt": "2026-12-31T20:02:17Z",
   "apkUrl": "https://github.com/hany1123/congcong-school/releases/download/android-auto/CongcongSchool-Android-Tablet.apk",
-  "sha256": "28d96c4f3a4ae74f64ac7f7e7b94879fe8a2ee91651ded27407cfcb766dab8b0",
-  "notes": "一屏平板适配与上游 b546f62 自动同步构建。"
+  "sha256": "fe765b79073bf17f2e0203815de7e652faedfe4f95c8047801a42c288d93e25b",
+  "notes": "一屏平板适配与上游 4ab1ac5 自动同步构建。"
 }
